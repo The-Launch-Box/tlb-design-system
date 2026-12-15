@@ -61,7 +61,7 @@ Routes (React Router, `BrowserRouter`), all inside `AppShell`:
 
 ### `AppShell`
 
-Install `app-shell`, `app-switcher`, `theme-toggle`. The portal composes them like this:
+Install `app-shell`, `app-switcher`, `theme-toggle`, `firm-switcher`, `user-name-tag` (`app-shell` pulls in `brand-lockup`). The portal composes them like this:
 
 ```tsx
 <AppShell
@@ -74,9 +74,9 @@ Install `app-shell`, `app-switcher`, `theme-toggle`. The portal composes them li
       <AppSwitcher items={visibleTools} allAppsHref="/" renderLink={(href, c) => <Link to={href}>{c}</Link>} />
       <ThemeToggle />
       <DepartmentSelect ... />   {/* from @tlb/auth */}
-      <EntitySelect ... />       {/* the firm picker, from @tlb/auth */}
+      <EntitySelect ... />       {/* the firm picker, from @tlb/auth; FirmSwitcher outside the portal */}
       {isTlbAdmin && <AdminLink />}
-      <AccountMenu />            {/* initials avatar + DropdownMenu: email, Sign Out */}
+      <AccountMenu />            {/* initials avatar + DropdownMenu: email, Sign Out; UserNameTag outside the portal */}
     </>
   }
 >

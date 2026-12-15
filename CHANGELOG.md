@@ -7,6 +7,18 @@ Versioning uses a calendar scheme: `YYYY.Q.PATCH`.
 
 ## [Unreleased]
 
+### Added (2026-12-15: the portal header, complete)
+Follows tlb-financial-tools 95bc45a (official header logo). External apps can now build the portal's whole header from this repo.
+- `BrandLockup`: the official "Accelerated by The Launch Box" lockup, black lettering on light and white on dark, swapped by the `.dark` class. Assets copied unchanged from the portal: `public/brand/tlb/tlb-accelerated-{light,dark}.webp` (2000px).
+- `FirmSwitcher`: the portal's firm picker (`EntitySelect`) without `@tlb/auth`. Takes the user's firms as a prop, "All entities" entry, `--firm-<key>-accent` dots, hidden for single-firm users.
+- `UserNameTag`: the portal's account menu without `@tlb/auth`. Name, initials avatar on the firm accent gradient, email, extra items, Sign Out.
+- `AppSwitcher` takes optional `currentId` (highlights the current tool) and `loading` (skeleton rows while the per-user list loads). Existing calls are unchanged.
+
+### Changed (2026-12-15)
+- `AppShell`'s default brand is now `BrandLockup`, as in the portal. `TlbWordmark` (arrow plus typed wordmark) is still exported for apps that pass it as `brand`.
+- `ThemeToggle` is built on the shared `Button` and drops the `title` tooltip (AGENTS.md bans hand-styled buttons and `title` tooltips). It takes an optional `fallbackTheme` for apps whose provider defaults to light. Look and behaviour are unchanged.
+- The component board's header uses the real controls: app switcher, theme toggle, firm switcher (retints the page) and name tag.
+
 ### Added (2026-12-04: portfolio company logos)
 - The official logo files of the six firms the portal themes, in `public/brand/firms/<key>/`: Echelon (five layouts in up to six colourways), Hyperscayle (PNG only, as supplied), Improv, VEscape Labs, DX Foundation and Blue Trail Digital. 144 files, about 4.2 MB. Published with TLB IT's approval; see `decisions/2026-12-04-portco-logos-on-the-logos-page.md` for what was left out and why.
 - The Logos page has a tab per firm (`#/logos?firm=<key>`), each with a link to the firm's brand guidelines. A logo with several colourways lists one row of downloads per colour.
