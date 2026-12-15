@@ -9,6 +9,12 @@
  * Router-agnostic: items carry an `href`. Pass `renderLink` to route
  * internal items through your router's Link.
  *
+ * It holds no list of its own: pass the tools the signed-in user can open
+ * (in the portal, the registry filtered by `/api/me/workspace`). An empty
+ * list renders nothing; `loading` shows the trigger with skeleton rows
+ * while that list is still on its way. `currentId` marks the tool the user
+ * is in.
+ *
  * Source: tlb-financial-tools `apps/web/src/shared/components/AppSwitcher.tsx`,
  * decoupled from the portal's tool registry and auth context.
  *
@@ -22,6 +28,7 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight, LayoutGrid, type LucideIcon } from "lucide-react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,6 +51,10 @@ interface AppSwitcherProps {
   items: readonly AppSwitcherItem[];
   /** Footer link back to the hub. Omit to hide it. */
   allAppsHref?: string;
+  /** Id of the tool the user is in now. Highlighted in the grid. */
+  currentId?: string;
+  /** The per-user list is still loading: show skeleton rows. */
+  loading?: boolean;
   /** Renders an internal link, e.g. react-router's Link. Defaults to `<a>`. */
   renderLink?: (href: string, children: ReactNode) => ReactNode;
   className?: string;
@@ -56,10 +67,12 @@ function defaultLink(href: string, children: ReactNode) {
 function AppSwitcher({
   items,
   allAppsHref,
+  currentId,
+  loading = false,
   renderLink = defaultLink,
   className,
 }: AppSwitcherProps) {
-  if (items.length === 0) return null;
+  if (!loading && items.length === 0) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -76,21 +89,43 @@ function AppSwitcher({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80 border-border bg-card p-1.5">
         <div className="grid max-h-96 grid-cols-2 gap-1 overflow-y-auto">
-          {items.map((item) => {
+          {loading
+            ? Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="flex items-center gap-2.5 p-2" aria-hidden="true">
+                  <Skeleton className="size-7 rounded-sm" />
+                  <Skeleton className="h-3 flex-1" />
+                </div>
+              ))
+            : null}
+          {loading ? <span className="sr-only">Loading apps</span> : null}
+          {(loading ? [] : items).map((item) => {
             const Icon = item.icon;
+            const isCurrent = item.id === currentId;
             const inner = (
               <>
-                <span className="grid size-7 flex-none place-items-center rounded-sm border border-border bg-bg-raised text-primary">
+                <span
+                  className={cn(
+                    "grid size-7 flex-none place-items-center rounded-sm border border-border bg-bg-raised text-primary",
+                    isCurrent && "border-primary bg-accent-wash",
+                  )}
+                >
                   <Icon className="size-3.5" aria-hidden="true" />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">{item.name}</span>
+                <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                  {item.name}
+                  {isCurrent ? <span className="sr-only"> (current)</span> : null}
+                </span>
                 {item.external ? (
                   <ArrowUpRight className="size-3 flex-none text-muted-foreground" aria-label="Opens in a new tab" />
                 ) : null}
               </>
             );
             return (
-              <DropdownMenuItem key={item.id} asChild className="cursor-pointer gap-2.5 p-2">
+              <DropdownMenuItem
+                key={item.id}
+                asChild
+                className={cn("cursor-pointer gap-2.5 p-2", isCurrent && "bg-accent-wash")}
+              >
                 {item.external ? (
                   <a href={item.href} target="_blank" rel="noopener noreferrer">
                     {inner}

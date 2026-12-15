@@ -9,12 +9,15 @@ import {
   ShieldHalf,
   Trash2,
   TrendingUp,
-  User,
+  Users,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
+import { FIRM_THEMES, TLB_FIRM, applyFirmTheme, firmThemeByKey } from "@/lib/firm-themes";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,14 +50,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -97,6 +92,9 @@ import { SignalBadge } from "@/components/composites/signal-badge";
 import { Sparkline } from "@/components/composites/sparkline";
 import { StatusBadge } from "@/components/composites/status-badge";
 import { ThemeToggle } from "@/components/composites/theme-toggle";
+import { AppSwitcher, type AppSwitcherItem } from "@/components/composites/app-switcher";
+import { FirmSwitcher, type FirmSwitcherItem } from "@/components/composites/firm-switcher";
+import { UserNameTag } from "@/components/composites/user-name-tag";
 import { ToolLauncher } from "@/components/composites/tool-launcher";
 import { ToolAndReviewShowcase } from "@/pages/tool-and-review-showcase";
 
@@ -125,25 +123,42 @@ const COLUMNS: ColumnDef<Demo>[] = [
   },
 ];
 
+/** Sample per-user data. A real app loads these for the signed-in user. */
+const DEMO_TOOLS: AppSwitcherItem[] = [
+  { id: "cashflow", name: "Cashflow", icon: TrendingUp, href: "#/components" },
+  { id: "invoicing", name: "Invoicing", icon: CircleDollarSign, href: "#/components" },
+  { id: "rates", name: "Rate Comparison", icon: ArrowLeftRight, href: "#/components" },
+  { id: "people-ops", name: "People Ops", icon: Users, href: "https://example.com", external: true },
+];
+
+const DEMO_FIRMS: FirmSwitcherItem[] = FIRM_THEMES.map((f) => ({
+  key: f.key,
+  name: f.displayName,
+}));
+
+/**
+ * The portal's header controls with sample data. Picking a firm retints the
+ * page, as the portal does; leaving the board resets to TLB.
+ */
 function HeaderActions() {
+  const [firm, setFirm] = useState<string | undefined>(undefined);
+  const { resolvedTheme } = useTheme();
+
+  useEffect(() => {
+    applyFirmTheme(firmThemeByKey(firm), resolvedTheme !== "light");
+  }, [firm, resolvedTheme]);
+  useEffect(() => () => applyFirmTheme(TLB_FIRM), []);
+
   return (
     <>
-      <LiveSync>Live, synced 2m ago</LiveSync>
+      <AppSwitcher items={DEMO_TOOLS} currentId="cashflow" allAppsHref="#/" />
       <ThemeToggle />
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm">
-            <User className="size-4" aria-hidden="true" />
-            Example User
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Account</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>Settings</DropdownMenuItem>
-          <DropdownMenuItem>Sign out</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <FirmSwitcher firms={DEMO_FIRMS} value={firm} onChange={setFirm} />
+      <UserNameTag
+        name="Example User"
+        email="example.user@example.com"
+        onSignOut={() => toast("Signed out.")}
+      />
     </>
   );
 }
@@ -200,7 +215,7 @@ function BrandLogoShowcase() {
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          <LogoSwatch src={brandAsset("brand/tlb/tlb-arrow.png")} label="Arrow (portal header)" />
+          <LogoSwatch src={brandAsset("brand/tlb/tlb-arrow.png")} label="Arrow" />
           <LogoSwatch src={brandAsset("brand/tlb/tlb-square.png")} label="Square" />
           <LogoSwatch src={brandAsset("brand/tlb/tlb-horizontal.png")} label="Horizontal" />
         </div>

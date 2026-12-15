@@ -51,9 +51,12 @@ The pieces every tool is built from. See [14-tlb-financial-tools-blueprint.md](.
 
 | Composite | Purpose |
 |---|---|
-| `AppShell` | Sticky 56px header tinted to the firm, TLB arrow + "ACCELERATED BY THE LAUNCH BOX" wordmark, section label, controls slot; 1280px main column or `fullWidth`; footer line. Auth-free: the portal passes its pickers and account menu as `actions`. |
-| `AppSwitcher` | The header "Apps" menu: two-column tool grid, external-link marker, "All apps" link. Router-agnostic via `renderLink`. |
-| `ThemeToggle` | Light/dark switch (next-themes). |
+| `AppShell` | Sticky 56px header tinted to the firm, the `BrandLockup`, section label, controls slot; 1280px main column or `fullWidth`; footer line. Auth-free: the app passes its switchers and account menu as `actions`. |
+| `BrandLockup` | The official "Accelerated by The Launch Box" lockup (black lettering on light, white on dark). `AppShell`'s default brand. Copy `public/brand/tlb/tlb-accelerated-{light,dark}.webp` into the app. |
+| `AppSwitcher` | The header "Apps" menu: two-column grid of the tools the signed-in user can open, passed in as `items` (never a static list); `currentId` highlight, `loading` skeleton, external-link marker, "All apps" link. Router-agnostic via `renderLink`. |
+| `ThemeToggle` | Light/dark switch (next-themes) on the shared `Button`. |
+| `FirmSwitcher` | The header firm picker (the portal's `EntitySelect` without `@tlb/auth`): the user's firms passed in, "All entities" entry, `--firm-<key>-accent` dots. Hidden for single-firm users. The app calls `applyFirmTheme()` on change. |
+| `UserNameTag` | The header account menu (the portal's, without `@tlb/auth`): name, initials avatar on the firm accent gradient, email, extra items, Sign Out. |
 | `Flapboard` | Split-flap word board from the dashboard hero. Needs the flapboard CSS in the token file. |
 | `firm-themes` (lib) | `FIRM_THEMES`, `firmThemeByKey()`, `applyFirmTheme()`. Colours-only firm branding. See [12-firm-themes.md](./12-firm-themes.md). |
 

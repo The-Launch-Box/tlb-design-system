@@ -2,8 +2,8 @@
  * AppShell
  *
  * The TLB portal frame: a sticky 56px header tinted toward the active firm
- * (`bg-bg-header`), the TLB arrow and the "ACCELERATED BY THE LAUNCH BOX"
- * wordmark on the left, an optional section label, a right-hand slot for
+ * (`bg-bg-header`), the official "Accelerated by The Launch Box" lockup
+ * (BrandLockup) on the left, an optional section label, a right-hand slot for
  * controls (app switcher, theme toggle, firm and department pickers, account
  * menu), then a centred 1280px main column and a footer line.
  *
@@ -16,7 +16,14 @@
  * @example
  *   <AppShell
  *     sectionLabel="Cashflow"
- *     actions={<><AppSwitcher items={tools} allAppsHref="/" /><ThemeToggle /></>}
+ *     actions={
+ *       <>
+ *         <AppSwitcher items={tools} allAppsHref="/" />
+ *         <ThemeToggle />
+ *         <FirmSwitcher firms={firms} value={firm} onChange={setFirm} />
+ *         <UserNameTag name={user.name} email={user.email} onSignOut={signOut} />
+ *       </>
+ *     }
  *     footer="We record which tools you open, never what you type or see."
  *   >
  *     <ToolPage title="Cashflow">...</ToolPage>
@@ -26,10 +33,11 @@ import type { ReactNode } from "react";
 import { Info } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { BrandLockup } from "@/components/composites/brand-lockup";
 
 interface AppShellProps {
   children: ReactNode;
-  /** Left-hand brand link content. Defaults to the TLB arrow and wordmark. */
+  /** Left-hand brand link content. Defaults to the BrandLockup. */
   brand?: ReactNode;
   /** Wraps the brand, e.g. `(b) => <Link to="/">{b}</Link>`. Defaults to `<a href="/">`. */
   renderHomeLink?: (brand: ReactNode) => ReactNode;
@@ -44,7 +52,12 @@ interface AppShellProps {
   className?: string;
 }
 
-/** The portal's brand lockup. The arrow ships at `public/brand/tlb/tlb-arrow.png`. */
+/**
+ * The portal's earlier header brand: the arrow plus a typed wordmark. The
+ * portal replaced it with the BrandLockup image (tlb-financial-tools 95bc45a).
+ * Kept for apps that pass it explicitly as `brand`. The arrow ships at
+ * `public/brand/tlb/tlb-arrow.png`.
+ */
 function TlbWordmark({ arrowSrc = `${import.meta.env.BASE_URL}brand/tlb/tlb-arrow.png` }: { arrowSrc?: string }) {
   return (
     <>
@@ -78,7 +91,7 @@ function AppShell({
     <div data-slot="app-shell" className={cn("min-h-screen bg-bg-canvas font-sans text-foreground", className)}>
       <header className="sticky top-0 z-10 border-b border-border bg-bg-header/90 backdrop-blur-[10px]">
         <div className="flex h-14 w-full items-center gap-4 px-6 lg:px-3">
-          {renderHomeLink(brand ?? <TlbWordmark />)}
+          {renderHomeLink(brand ?? <BrandLockup />)}
 
           {sectionLabel ? (
             <span className="hidden min-w-0 items-center gap-3 md:flex">

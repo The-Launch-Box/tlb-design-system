@@ -282,7 +282,10 @@
     {
       "name": "app-shell",
       "type": "registry:ui",
-      "description": "The TLB portal frame from tlb-financial-tools: sticky header tinted to the active firm, TLB arrow and wordmark, section label, right-hand controls slot, 1280px main column (or full width), footer line.",
+      "description": "The TLB portal frame from tlb-financial-tools: sticky header tinted to the active firm, the official \"Accelerated by The Launch Box\" lockup, section label, right-hand controls slot, 1280px main column (or full width), footer line.",
+      "registryDependencies": [
+        "brand-lockup"
+      ],
       "files": [
         {
           "path": "components/composites/app-shell.tsx",
@@ -627,9 +630,10 @@
     {
       "name": "app-switcher",
       "type": "registry:ui",
-      "description": "Portal header Apps menu: grid of tools, external-link markers, All apps footer. Router-agnostic. From tlb-financial-tools.",
+      "description": "Portal header Apps menu: grid of the tools the signed-in user can open (passed in, never static), current-tool highlight, loading skeleton, external-link markers, All apps footer. Router-agnostic. From tlb-financial-tools.",
       "registryDependencies": [
-        "dropdown-menu"
+        "dropdown-menu",
+        "skeleton"
       ],
       "files": [
         {
@@ -642,7 +646,10 @@
     {
       "name": "theme-toggle",
       "type": "registry:ui",
-      "description": "The portal's light/dark switch (next-themes, storageKey \"theme\", dark by default). Pair with the pre-paint script in starter-kit/index.html.",
+      "description": "The portal's light/dark switch (next-themes, storageKey \"theme\", dark by default) on the shared Button. Pair with the pre-paint script in starter-kit/index.html.",
+      "registryDependencies": [
+        "button"
+      ],
       "files": [
         {
           "path": "components/composites/theme-toggle.tsx",
@@ -652,6 +659,48 @@
       ],
       "dependencies": [
         "next-themes"
+      ]
+    },
+    {
+      "name": "brand-lockup",
+      "type": "registry:ui",
+      "description": "The official \"Accelerated by The Launch Box\" lockup from the portal header: black lettering on light, white on dark, switched by the .dark class. Copy public/brand/tlb/tlb-accelerated-{light,dark}.webp into the app.",
+      "files": [
+        {
+          "path": "components/composites/brand-lockup.tsx",
+          "type": "registry:ui",
+          "target": "components/composites/brand-lockup.tsx"
+        }
+      ]
+    },
+    {
+      "name": "firm-switcher",
+      "type": "registry:ui",
+      "description": "Portal header firm picker: Select of the firms the signed-in user can see (passed in), \"All entities\" entry, --firm-<key>-accent dots. Hidden for single-firm users. From tlb-financial-tools EntitySelect.",
+      "registryDependencies": [
+        "select"
+      ],
+      "files": [
+        {
+          "path": "components/composites/firm-switcher.tsx",
+          "type": "registry:ui",
+          "target": "components/composites/firm-switcher.tsx"
+        }
+      ]
+    },
+    {
+      "name": "user-name-tag",
+      "type": "registry:ui",
+      "description": "Portal header account menu: name and initials avatar on the firm accent gradient, opening email, extra items and Sign Out. From tlb-financial-tools.",
+      "registryDependencies": [
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/composites/user-name-tag.tsx",
+          "type": "registry:ui",
+          "target": "components/composites/user-name-tag.tsx"
+        }
       ]
     },
     {
